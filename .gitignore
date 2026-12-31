@@ -1,0 +1,22 @@
+# Personal data and private themes: never committed
+*.local.json
+private/
+personal/
+themes/private/
+data/
+*.db
+*.sqlite
+
+# Credentials
+.env
+.env.*
+*credentials*
+*secret*
+*.pem
+*.key
+
+# Build output and dependencies
+node_modules/
+dist/
+build/
+.DS_Store
