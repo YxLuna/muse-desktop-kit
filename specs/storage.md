@@ -10,9 +10,21 @@ settings:      get / set (theme, wallpaper, window positions, Dock order, ...)
 notifications: list / add / complete / markRead / remove
 notes:         list / create / update(autosave) / remove
 cache:         get / set with TTL (markets, etc.)
+audit:         append / list recent (file writes and refusals; see specs/settings.md)
 ```
 
-Verify platform capabilities at build time (total quota, per-file limit, chunked upload support, scheduled jobs) and display real numbers in the UI — never hard-code marketing figures.
+Verify platform capabilities at build time (disk size, per-file limit, chunked upload support, scheduled jobs) and display real numbers in the UI — never hard-code marketing figures.
+
+## Real quota: measure the disk, don't invent a limit
+
+Do **not** label the file cabinet with a round invented quota when the actual disk is far smaller — users will trust the label and hit a wall the UI never warned about. Instead:
+
+- Measure the real disk (`statfs` on the workspace filesystem): total and currently available bytes.
+- **File-cabinet limit = bytes already used by the cabinet + disk space currently available.** It moves as the disk fills or frees up; recompute it on every read and every upload validation, and label it honestly in the UI ("real limit", with the source noted).
+- Enforce uploads (including wallpapers and smooth-playback copies), copies, and editor saves against the real remaining space; refusal messages state the actual remaining bytes.
+- Use one consistent figure everywhere: status card, storage widget, file-cabinet capacity overview, system monitor quota line, terminal `df`, settings storage details.
+- If an environment can't report disk space, say so plainly ("real limit unavailable in this environment") rather than falling back to an invented number.
+- The per-file upload limit (e.g. 256 MiB) is separate and stays as measured from the platform.
 
 ## File storage essentials
 

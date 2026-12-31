@@ -4,8 +4,10 @@
 
 The form of this specification — a "build-spec pack": send BUILD.md to your own Muse and have it build a Space from the spec — was inspired by the upstream project:
 
-- **Muse OS Dafeiyu Desktop** — https://github.com/shimis-8888/muse-os-dafeiyu
-  The upstream publishes its build specification and code under the MIT license; its image assets are not covered by that license.
+- **Muse OS** (original) — https://github.com/fuzionix/muse-os
+  The original desktop-style Muse Space build-spec project (files, terminal, editor, previews, live system status), published under the MIT license.
+- **Muse OS Dafeiyu Desktop** (DIY variant) — https://github.com/shimis-8888/muse-os-dafeiyu
+  A customized variant of the same idea; its build specification and code are MIT-licensed, its image assets are not covered by that license.
 
 The spec text in this repository was written from scratch and does not copy the upstream wording. If your own derivative work reuses upstream spec text or code, keep the upstream MIT copyright notice and credit the source.
 

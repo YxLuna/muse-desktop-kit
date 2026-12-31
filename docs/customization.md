@@ -9,7 +9,7 @@
 
 ## Choosing apps
 
-Apps can be added or removed: file cabinet, wallpaper library, settings, and trash are the base four; notifications, markets, notes, terminal, monitor, health, and daily facts as needed. With many apps, watch phone Dock icon size and desktop icon layout.
+Apps can be added or removed: file cabinet, wallpaper library, settings, and trash are the base four; notifications, markets, notes, gallery, editor, terminal, monitor, health, and daily facts as needed. With many apps, watch phone Dock icon size and desktop icon layout.
 
 ## Connecting your own data
 

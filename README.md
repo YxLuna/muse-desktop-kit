@@ -6,6 +6,8 @@
 
 A modular desktop build specification for Muse: a macOS-style frosted-glass menu bar, a magnifying Dock, window management, file storage, a theme engine, and extensible apps. Send this repository to your Muse and it can build you a desktop space from the spec — with your own assets, data, and taste.
 
+Spec version 1.1 · Updated 2026-12-31
+
 > This repository distributes **method and specification only** — never anyone's theme, wallpapers, personal data, or reminder content. You fill in your own theme through the "theme slots" (see `specs/theme.md`).
 
 ## Quick start
@@ -21,19 +23,22 @@ Don't want to customize yet? Use the built-in neutral theme (Mist Blue, `themes/
 
 | Module | Description | Spec |
 |---|---|---|
-| Desktop & menu bar | Full-screen container, frosted-glass top bar, clock, status card | `specs/desktop.md` |
+| Desktop & menu bar | Full-screen container, frosted-glass top bar, customizable items, custom status/countdown slot, right-column widgets | `specs/desktop.md` |
+| Settings | Appearance, font size, animations, menu-bar toggles, editor/terminal options, audit log | `specs/settings.md` |
 | Dock | Real-layout magnification, cosine falloff, name labels, click bounce | `specs/dock.md` |
 | Window management | Drag / focus / centered cascade / minimize with background playback | `specs/windows.md` |
 | Theme engine | Theme slots, light & dark themes, variable spec | `specs/theme.md` |
-| Data persistence | Storage adapter interface, quota, per-user data isolation | `specs/storage.md` |
+| Data persistence | Storage adapter interface, real measured quota (used + disk available), per-user data isolation | `specs/storage.md` |
 | Notification center | Reminder list, unread badge, quick forward | `specs/notifications.md` |
-| File cabinet | Real storage, upload / preview / trash / ZIP export | `apps/finder.md` |
+| File cabinet | Real storage, Recent, multi-select, Markdown & ZIP preview, trash, ZIP export | `apps/finder.md` |
+| Gallery | Image grid, large preview, set as wallpaper | `apps/gallery.md` |
+| Editor | Tabs, syntax highlighting, Vim mode, conflict-safe saving | `apps/editor.md` |
 | Wallpaper library | Upload, crop preview, random rotation | `apps/wallpapers.md` |
 | Notes | Autosave, save into the file cabinet | `apps/notes.md` |
-| Terminal | Simulated terminal (see the boundary notes inside) | `apps/terminal.md` |
-| System monitor | Storage usage, browser-measured metrics | `apps/monitor.md` |
+| Terminal | Simulated Linux-style terminal, allowlist parser (see the boundary notes inside) | `apps/terminal.md` |
+| System monitor | Live host sampling: CPU/memory/disk ring gauges, CPU trend, storage breakdown | `apps/monitor.md` |
 | Health | Day/night dual themes, data-detail interactions | `apps/health.md` |
-| Markets | Menu-bar market capsule, watchlist and sparklines | `apps/markets.md` |
+| Markets | Menu-bar market capsule, stocks + crypto watchlist and sparklines | `apps/markets.md` |
 | Daily facts | One fact a day, browse past issues | `apps/daily-facts.md` |
 
 ## Privacy boundary

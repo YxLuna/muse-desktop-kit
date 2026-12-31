@@ -21,7 +21,9 @@ Use this skill when the user wants a macOS-style web desktop space (menu bar + D
 - High-bitrate audio streamed progressively will stutter; make a low-bitrate playback copy (`specs/storage.md`). Never fetch a whole file as a "local cache".
 - Chart click-selection must not lock out hover switching: `selected = hover ?? pinned` (`apps/health.md`).
 - The terminal is simulated; state that boundary honestly and don't pretend it's a real shell (`apps/terminal.md`).
-- Metrics you can't measure show "—". Never invent numbers.
+- Metrics you can't measure show "—". Never invent numbers. Same for quota: file-cabinet limit = used + real disk available (`statfs`), never an invented round number (`specs/storage.md`).
+- Settings switches: a global `button { min-height }` rule silently stretches toggle tracks and decenters the knob. Layer the global rule and use exact switch geometry (`specs/settings.md`).
+- Desktop widgets default to one right-aligned column; don't scatter them mid-screen (`specs/desktop.md`).
 
 ## Privacy red lines
 

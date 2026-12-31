@@ -33,6 +33,10 @@ Transitions: `closed --open--> open --minimize--> minimized --Dock/icon click-->
 - Clicking anywhere on a window focuses and raises it; the app name at the left of the menu bar follows the active window.
 - Traffic lights: red = close, yellow = minimize, green = maximize/restore; symbols appear on hover; larger touch targets on touch devices.
 
+## Layout restore
+
+Persist the set of open windows (app, position, size, minimized state, focus order) and restore it on refresh, so the desktop comes back the way the user left it. Media players restore paused at most — never auto-play audio after a reload. A saved position that no longer fits the viewport is clamped back into the work area.
+
 ## Acceptance
 
-Open three apps in a row: the first centered, the next two slightly offset, none pushed bottom-right or off-screen. Play audio, minimize: sound continues, Dock shows the marker, clicking the icon restores. Minimize animation shows no banding. Drag a window, close and reopen it: position is kept.
+Open three apps in a row: the first centered, the next two slightly offset, none pushed bottom-right or off-screen. Play audio, minimize: sound continues, Dock shows the marker, clicking the icon restores. Minimize animation shows no banding. Drag a window, close and reopen it: position is kept. Refresh the page: open windows and layout are restored.
