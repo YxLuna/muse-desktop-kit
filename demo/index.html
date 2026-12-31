@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muse Desktop Kit — Demo v1.1</title>
+<style>
+:root{
+  --accent:#4a7fc9; --glass:rgba(240,245,252,.55); --glass-border:rgba(255,255,255,.65);
+  --text:#22314a; --muted:#5d6f8c; --window-bg:rgba(248,250,253,.95);
+  --wallpaper:linear-gradient(160deg,#dfe9f5 0%,#c9d9ee 45%,#aec6e4 100%);
+  --card:rgba(255,255,255,.72); --line:rgba(90,120,170,.18);
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+html,body{width:100%;height:100%;overflow:hidden;color:var(--text)}
+#desktop{position:fixed;inset:0;background:var(--wallpaper);transition:background .8s}
+#desktop::after{content:"";position:absolute;inset:0;background:
+  radial-gradient(600px 380px at 78% 18%,rgba(255,255,255,.55),transparent 65%),
+  radial-gradient(700px 460px at 15% 85%,rgba(120,160,220,.35),transparent 65%)}
+/* ---------- menu bar ---------- */
+#menubar{position:absolute;top:0;left:0;right:0;height:34px;z-index:900;display:flex;align-items:center;gap:14px;
+  padding:0 16px;background:var(--glass);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  border-bottom:1px solid var(--glass-border);font-size:13px}
+#menubar .logo{font-weight:700;white-space:nowrap}
+#menubar .menu{opacity:.85}
+#menubar .spacer{flex:1}
+.pill{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.55);border:1px solid var(--line);
+  border-radius:999px;padding:3px 12px;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#ticker{transition:opacity .35s}
+#ticker .sym{font-weight:700}
+#statusslot{color:#7a5410;background:rgba(255,243,214,.75)}
+.up{color:#c0392b}.down{color:#1e8e4f}
+#bell{position:relative;cursor:pointer;font-size:15px}
+#bell .badge{position:absolute;top:-6px;right:-9px;background:#e0483e;color:#fff;font-size:10px;font-weight:700;
+  border-radius:999px;padding:0 5px;line-height:15px}
+#clock{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+/* ---------- right-column widgets ---------- */
+.widget{position:absolute;right:22px;width:268px;z-index:50;padding:14px 18px;border-radius:18px;
+  background:var(--glass);backdrop-filter:blur(18px);border:1px solid var(--glass-border);
+  box-shadow:0 12px 32px rgba(60,90,140,.18)}
+.widget .whead{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:8px}
+#w-storage{top:54px}
+#w-clock{top:208px}
+#statuscard{top:362px;transform:rotate(-1.2deg)}
+.wrow{display:flex;align-items:center;gap:14px}
+.wbig{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
+.wsub{font-size:12px;color:var(--muted);line-height:1.45}
+#statuscard .kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+#statuscard h3{font-size:16px;margin:6px 0 4px}
+#statuscard p{font-size:13px;line-height:1.5;color:var(--muted)}
+#statuscard .pager{display:flex;gap:8px;margin-top:10px}
+#statuscard button{border:1px solid var(--line);background:rgba(255,255,255,.7);border-radius:8px;
+  padding:4px 12px;font-size:12px;cursor:pointer;color:var(--text)}
+#demobadge{position:absolute;left:22px;top:52px;z-index:50;font-size:12px;color:var(--muted);
+  background:var(--glass);border:1px solid var(--glass-border);border-radius:999px;padding:4px 12px;backdrop-filter:blur(12px)}
+/* ---------- windows ---------- */
+.window{position:absolute;z-index:100;border-radius:14px;background:var(--window-bg);
+  border:1px solid var(--line);box-shadow:0 24px 60px rgba(50,80,130,.28);overflow:hidden;
+  display:flex;flex-direction:column;transition:transform .45s cubic-bezier(.3,1.2,.4,1),opacity .35s}
+.window.minimized{transform:translateY(46vh) scale(.12);opacity:0;pointer-events:none}
+.titlebar{height:40px;flex:none;display:flex;align-items:center;gap:8px;padding:0 14px;cursor:grab;user-select:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,.25));border-bottom:1px solid var(--line)}
+.titlebar:active{cursor:grabbing}
+.dot{width:13px;height:13px;border-radius:50%;cursor:pointer;flex:none}
+.dot.r{background:#f26057}.dot.y{background:#f7bf4f}.dot.g{background:#3fc46a}
+.titlebar .title{margin-left:8px;font-weight:700;font-size:13.5px}
+.winbody{flex:1;overflow:auto;padding:18px}
+/* ---------- dock ---------- */
+#dockwrap{position:absolute;left:0;right:0;bottom:14px;z-index:900;display:flex;justify-content:center;pointer-events:none}
+#dock{pointer-events:auto;display:flex;align-items:flex-end;gap:9px;padding:10px 14px;border-radius:24px;
+  background:var(--glass);backdrop-filter:blur(20px) saturate(1.5);border:1px solid var(--glass-border);
+  box-shadow:0 16px 40px rgba(60,90,140,.25)}
+.dockitem{position:relative;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.dockitem .icon{border-radius:22%;display:flex;align-items:center;justify-content:center;color:#fff;
+  box-shadow:0 6px 16px rgba(60,90,140,.3),inset 0 1px 0 rgba(255,255,255,.5);will-change:width,height,font-size}
+.dockitem .label{position:absolute;bottom:calc(100% + 12px);white-space:nowrap;background:rgba(34,49,74,.88);color:#fff;
+  font-size:12px;padding:3px 10px;border-radius:7px;opacity:0;transition:opacity .15s;pointer-events:none}
+.dockitem:hover .label{opacity:1}
+.dockitem .run{width:5px;height:5px;border-radius:50%;background:var(--text);opacity:0;margin-top:4px}
+.dockitem.running .run{opacity:.65}
+@keyframes bounce{0%,100%{transform:translateY(0)}35%{transform:translateY(-26px)}65%{transform:translateY(-8px)}}
+.dockitem.bouncing .icon{animation:bounce .55s ease}
+/* ---------- generic app bits ---------- */
+h2.app{font-size:19px;margin-bottom:4px}
+.sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.cap{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+table.files{width:100%;border-collapse:collapse;font-size:13.5px}
+table.files td,table.files th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+table.files th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.07em}
+.bar{height:10px;border-radius:99px;background:rgba(90,120,170,.18);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.note{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--card)}
+.note b{display:block;margin-bottom:3px}
+.note span{color:var(--muted);font-size:13px;line-height:1.5}
+.notif{display:flex;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--card)}
+.notif .ic{font-size:20px}
+.notif b{display:block;font-size:14px}
+.notif span{color:var(--muted);font-size:12.5px}
+.term{background:#16213a;color:#cfe0f7;border-radius:10px;padding:14px 16px;font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-size:13px;line-height:1.65;white-space:pre-wrap;min-height:320px}
+.term .p{color:#7fd08c}.term .a{color:#8fb4e8}
+/* health themes */
+.health{border-radius:10px;transition:background .5s,color .5s}
+.health.night{background:linear-gradient(160deg,#1b2740,#0f1626);color:#e6edf8;margin:-18px;padding:18px;min-height:100%}
+.health.night .card{background:rgba(36,50,78,.75);border-color:rgba(150,175,220,.25)}
+.health.night .sub,.health.night .cap{color:#9db0cc}
+.health.night .big,.health.night h2.app,.health.night #chartdetail{color:#e6edf8}
+.themebtn{border:1px solid var(--line);background:rgba(255,255,255,.75);border-radius:999px;padding:5px 14px;
+  font-size:12.5px;cursor:pointer;font-weight:600;color:#22314a}
+#chartwrap{position:relative}
+#tooltip{position:absolute;pointer-events:none;background:rgba(34,49,74,.92);color:#fff;font-size:12px;
+  padding:6px 10px;border-radius:8px;opacity:0;transition:opacity .12s;white-space:nowrap;z-index:5}
+/* monitor gauges */
+.gauges{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+.gauge{text-align:center}
+.gauge .gval{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:-52px}
+.gauge .gcap{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-top:26px}
+.gauge .gsub{font-size:12px;color:var(--muted)}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:5px}
+/* gallery */
+.ggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.gtile{height:110px;border-radius:12px;cursor:pointer;border:2px solid transparent;position:relative;overflow:hidden}
+.gtile:hover{border-color:var(--accent)}
+.gtile span{position:absolute;left:10px;bottom:8px;color:#fff;font-size:12px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+#glarge{height:300px;border-radius:14px;position:relative;display:none}
+#glarge .gnav{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;
+  border:none;background:rgba(255,255,255,.8);font-size:18px;cursor:pointer;color:#22314a}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.8);border-radius:9px;padding:6px 14px;
+  font-size:13px;cursor:pointer;font-weight:600;color:var(--text)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+/* editor */
+.tabs{display:flex;gap:6px;margin-bottom:0}
+.tab{padding:7px 16px;border:1px solid var(--line);border-bottom:none;border-radius:10px 10px 0 0;
+  background:rgba(200,215,238,.5);font-size:13px;cursor:pointer;font-family:ui-monospace,Menlo,monospace}
+.tab.active{background:#16213a;color:#e6edf8}
+.tab .dirty{color:#f7bf4f}
+.code{background:#16213a;color:#dbe7fa;border-radius:0 10px 10px 10px;padding:14px 16px;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.7;white-space:pre;min-height:250px}
+.code .ln{color:#5d7196;display:inline-block;width:26px;text-align:right;margin-right:14px;user-select:none}
+.code .kw{color:#c3a6e8}.code .st{color:#9fd8a8}.code .cm{color:#6b7f9e}.code .fn{color:#8fb4e8}.code .num{color:#f7bf4f}
+.vimbar{display:flex;justify-content:space-between;background:#0f1626;color:#9db0cc;border-radius:0 0 10px 10px;
+  padding:6px 14px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;margin-top:-6px}
+.vimbar .mode{color:#7fd08c;font-weight:700}
+/* settings switches — 46x28 track, 24 knob, 2px inset */
+.setrow{display:flex;align-items:center;justify-content:space-between;padding:13px 2px;border-bottom:1px solid var(--line)}
+.setrow b{font-size:14.5px;display:block}
+.setrow span{font-size:12.5px;color:var(--muted)}
+.switch{width:46px;height:28px;border-radius:999px;background:#c4cfdf;border:none;cursor:pointer;position:relative;
+  flex:none;transition:background .2s;padding:0}
+.switch .knob{position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;
+  box-shadow:0 2px 6px rgba(40,60,100,.35);transition:transform .2s}
+.switch.on{background:#7aa7dd}
+.switch.on .knob{transform:translateX(18px)}
+.audit{font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.8;color:var(--muted)}
+.audit b{color:var(--text)}
+/* subtitle + fake cursor for autoplay */
+#subtitle{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);z-index:2000;max-width:84%;
+  background:rgba(20,30,50,.88);color:#fff;font-size:19px;font-weight:600;text-align:center;
+  padding:10px 26px;border-radius:14px;opacity:0;transition:opacity .4s;pointer-events:none;line-height:1.4}
+#cursor{position:absolute;z-index:3000;width:22px;height:22px;pointer-events:none;opacity:0;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
+</style>
+</head>
+<body>
+<div id="desktop">
+  <div id="menubar">
+    <span class="logo">◆ Desktop Kit</span>
+    <span class="menu">File</span><span class="menu">View</span><span class="menu">Window</span>
+    <span class="spacer"></span>
+    <span class="pill" id="ticker"><span class="sym">BTC</span><span id="tickprice">$97,240</span><span id="tickchg" class="up">+2.14%</span></span>
+    <span class="pill" id="statusslot">⏳ AI quota resets in <b id="countdown">02:14:33</b></span>
+    <span id="bell">🔔<span class="badge">3</span></span>
+    <span id="clock">--:--</span>
+  </div>
+  <div id="demobadge">Demo desktop v1.1 · all data fictional</div>
+
+  <div class="widget" id="w-storage">
+    <div class="whead">Storage</div>
+    <div class="wrow">
+      <svg width="58" height="58" viewBox="0 0 58 58">
+        <circle cx="29" cy="29" r="24" fill="none" stroke="rgba(90,120,170,.2)" stroke-width="7"/>
+        <circle cx="29" cy="29" r="24" fill="none" stroke="#4a7fc9" stroke-width="7" stroke-linecap="round"
+          stroke-dasharray="150.8" stroke-dashoffset="35" transform="rotate(-90 29 29)"/>
+        <text x="29" y="34" text-anchor="middle" font-size="13" font-weight="800" fill="#22314a">76%</text>
+      </svg>
+      <div><div class="wbig">18.4 GB</div><div class="wsub">of 24.1 GB real limit<br>used + available</div></div>
+    </div>
+  </div>
+
+  <div class="widget" id="w-clock">
+    <div class="whead">Clock</div>
+    <div class="wrow">
+      <svg width="58" height="58" viewBox="0 0 58 58">
+        <circle cx="29" cy="29" r="26" fill="rgba(255,255,255,.6)" stroke="rgba(90,120,170,.3)"/>
+        <line id="hh" x1="29" y1="29" x2="29" y2="16" stroke="#22314a" stroke-width="3.4" stroke-linecap="round"/>
+        <line id="mh" x1="29" y1="29" x2="29" y2="10" stroke="#4a7fc9" stroke-width="2.4" stroke-linecap="round"/>
+        <line id="sh" x1="29" y1="33" x2="29" y2="9" stroke="#e05a7d" stroke-width="1.2" stroke-linecap="round"/>
+        <circle cx="29" cy="29" r="2.6" fill="#22314a"/>
+      </svg>
+      <div><div class="wbig" id="wclocktime">--:--:--</div><div class="wsub" id="wclockdate">—</div></div>
+    </div>
+  </div>
+
+  <div class="widget" id="statuscard">
+    <div class="kicker">Daily Fact · <span id="factno">No. 12</span></div>
+    <h3 id="facttitle">Honey never spoils</h3>
+    <p id="factbody">Archaeologists found 3,000-year-old honey in Egyptian tombs — still perfectly edible.</p>
+    <div class="pager"><button id="factprev">‹ Prev</button><button id="factnext">Next ›</button></div>
+  </div>
+
+  <div id="windows"></div>
+  <div id="dockwrap"><div id="dock"></div></div>
+  <div id="subtitle"></div>
+  <svg id="cursor" viewBox="0 0 24 24"><path d="M4 2 L20 12 L12.5 13.5 L16 21 L13 22.5 L9.5 15 L4 19 Z" fill="#fff" stroke="#22314a" stroke-width="1.4"/></svg>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const APPS=[
+ {id:'files',  name:'File Cabinet', glyph:'🗂', bg:'linear-gradient(150deg,#6ea3dd,#4a7fc9)', w:660,h:470},
+ {id:'gallery',name:'Gallery',      glyph:'🖼', bg:'linear-gradient(150deg,#7fc4c9,#3f9aa8)', w:680,h:500},
+ {id:'editor', name:'Editor',       glyph:'✎',  bg:'linear-gradient(150deg,#5a6f96,#2c3c5e)', w:660,h:500},
+ {id:'health', name:'Health',       glyph:'♥',  bg:'linear-gradient(150deg,#f28ba8,#e05a7d)', w:660,h:500},
+ {id:'daily',  name:'Daily Facts',  glyph:'✦',  bg:'linear-gradient(150deg,#f7bf4f,#e89b3c)', w:560,h:430},
+ {id:'notes',  name:'Notes',        glyph:'✏',  bg:'linear-gradient(150deg,#8fd0a8,#4fae74)', w:540,h:420},
+ {id:'term',   name:'Terminal',     glyph:'›_', bg:'linear-gradient(150deg,#3a4a6b,#16213a)', w:660,h:470},
+ {id:'monitor',name:'Monitor',      glyph:'◉',  bg:'linear-gradient(150deg,#9db8e8,#6a8fd0)', w:700,h:540},
+ {id:'notif',  name:'Notifications',glyph:'🔔', bg:'linear-gradient(150deg,#c3a6e8,#8f6fd0)', w:520,h:430},
+ {id:'settings',name:'Settings',    glyph:'⚙',  bg:'linear-gradient(150deg,#a8b6cc,#7488a8)', w:600,h:540},
+];
+/* ---------- clocks, countdown, ticker (stocks + crypto) ---------- */
+function tickClock(){const d=new Date();
+  $('#clock').textContent=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+'  '+
+    d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  $('#wclocktime').textContent=d.toLocaleTimeString('en-GB');
+  $('#wclockdate').textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  const s=d.getSeconds(),m=d.getMinutes(),h=d.getHours()%12;
+  $('#sh').setAttribute('transform',`rotate(${s*6} 29 29)`);
+  $('#mh').setAttribute('transform',`rotate(${m*6+s*.1} 29 29)`);
+  $('#hh').setAttribute('transform',`rotate(${h*30+m*.5} 29 29)`);}
+tickClock();setInterval(tickClock,1000);
+let cd=2*3600+14*60+33;
+setInterval(()=>{cd=Math.max(0,cd-1);
+  $('#countdown').textContent=[cd/3600,cd/60%60,cd%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':');},1000);
+const QUOTES=[['BTC','$97,240','+2.14%',1],['ETH','$3,412','−0.87%',0],['ACME','128.40','+1.24%',1],
+              ['SOL','$214.60','+4.02%',1],['NOVA','342.07','+2.31%',1]];
+let qi=0;
+setInterval(()=>{const t=$('#ticker');t.style.opacity=0;setTimeout(()=>{
+  qi=(qi+1)%QUOTES.length;const[s,p,c,u]=QUOTES[qi];
+  t.querySelector('.sym').textContent=s;$('#tickprice').textContent=p;
+  const ch=$('#tickchg');ch.textContent=c;ch.className=u?'up':'down';t.style.opacity=1;},350);},3000);
+/* ---------- daily facts ---------- */
+const FACTS=[
+ ['Honey never spoils','Archaeologists found 3,000-year-old honey in Egyptian tombs — still perfectly edible.'],
+ ['Octopuses have three hearts','Two pump blood to the gills, one to the body — and their blood is blue.'],
+ ['Bananas are berries','Botanically speaking, bananas qualify as berries. Strawberries do not.'],
+ ['The Moon is drifting away','It moves about 3.8 cm farther from Earth every year.'],
+];
+let fi=0;
+function showFact(){$('#factno').textContent='No. '+(12+fi);$('#facttitle').textContent=FACTS[fi][0];$('#factbody').textContent=FACTS[fi][1];}
+$('#factnext').onclick=()=>{fi=(fi+1)%FACTS.length;showFact();};
+$('#factprev').onclick=()=>{fi=(fi+FACTS.length-1)%FACTS.length;showFact();};
+/* ---------- windows ---------- */
+let zTop=100,cascade=0;const openWins={};
+function openApp(id){
+  if(openWins[id]){const w=openWins[id];w.classList.remove('minimized');w.style.zIndex=++zTop;return w;}
+  const app=APPS.find(a=>a.id===id);
+  const w=document.createElement('div');w.className='window';w.dataset.app=id;
+  const x=Math.max(10,(innerWidth-app.w)/2-90+cascade*24),y=Math.max(44,(innerHeight-app.h)/2-24+cascade*16);
+  cascade=(cascade+1)%4;
+  Object.assign(w.style,{left:x+'px',top:y+'px',width:app.w+'px',height:app.h+'px',zIndex:++zTop});
+  w.innerHTML=`<div class="titlebar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+    <span class="title">${app.name}</span></div><div class="winbody">${APP_HTML[id]()}</div>`;
+  $('#windows').appendChild(w);openWins[id]=w;
+  document.querySelector(`.dockitem[data-app="${id}"]`).classList.add('running');
+  w.addEventListener('mousedown',()=>w.style.zIndex=++zTop);
+  w.querySelector('.dot.r').onclick=()=>{w.remove();delete openWins[id];
+    document.querySelector(`.dockitem[data-app="${id}"]`).classList.remove('running');};
+  w.querySelector('.dot.y').onclick=()=>w.classList.add('minimized');
+  const tb=w.querySelector('.titlebar');
+  tb.addEventListener('mousedown',e=>{if(e.target.classList.contains('dot'))return;
+    const dx=e.clientX-w.offsetLeft,dy=e.clientY-w.offsetTop;
+    const mv=ev=>{w.style.left=(ev.clientX-dx)+'px';w.style.top=Math.max(36,ev.clientY-dy)+'px';};
+    const up=()=>{removeEventListener('mousemove',mv);removeEventListener('mouseup',up);};
+    addEventListener('mousemove',mv);addEventListener('mouseup',up);});
+  if(APP_INIT[id])APP_INIT[id](w);
+  return w;
+}
+/* ---------- gallery art (abstract, CSS/SVG only) ---------- */
+const ART=[
+ ['Mist Hills','linear-gradient(160deg,#bcd3ee,#7fa8d8 55%,#4a7fc9)'],
+ ['Peach Dawn','linear-gradient(160deg,#ffe3c2,#ffb38a 55%,#e87a5a)'],
+ ['Pine Forest','linear-gradient(160deg,#cdeeda,#7fc49a 55%,#2f7a52)'],
+ ['Violet Dusk','linear-gradient(160deg,#e2d4f7,#b18fe0 55%,#6a4a9e)'],
+ ['Lagoon','linear-gradient(160deg,#c2f0ee,#6fc9c4 55%,#2a8a94)'],
+ ['Ember','linear-gradient(160deg,#ffd9c2,#f28b6e 55%,#b03a3a)'],
+];
+/* ---------- app contents (all fictional) ---------- */
+const APP_HTML={
+ files:()=>`<h2 class="app">File Cabinet</h2><p class="sub">Recent files · demo storage</p>
+  <div class="card" style="margin-bottom:14px"><div class="cap">Storage — real quota</div>
+  <div style="display:flex;justify-content:space-between;margin:6px 0"><b>18.4 GB used</b>
+  <span style="color:var(--muted)">limit = used + available = 24.1 GB</span></div>
+  <div class="bar"><i style="width:76%;background:linear-gradient(90deg,#6ea3dd,#4a7fc9)"></i></div>
+  <div style="font-size:12px;color:var(--muted);margin-top:6px">Measured from the real disk — never a made-up quota.</div></div>
+  <table class="files"><tr><th>Name</th><th>Size</th><th>Modified</th></tr>
+  ${[['📄 project-brief.pdf','2.1 MB','Today'],['🎵 demo-track.flac','41.0 MB','Yesterday'],
+     ['🎬 sample-movie.mp4','86.3 MB','Mon'],['🖼 mist-hills.png','4.8 MB','Sun'],
+     ['📦 backup-2026.zip','1.2 GB','Dec 20'],['📝 reading-list.md','12 KB','Dec 18']]
+     .map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>`,
+ gallery:()=>`<h2 class="app">Gallery</h2><p class="sub">Abstract demo art · click to view, set as wallpaper</p>
+  <div class="ggrid" id="ggrid">${ART.map((a,i)=>
+    `<div class="gtile" data-i="${i}" style="background:${a[1]}"><span>${a[0]}</span></div>`).join('')}</div>
+  <div id="glarge">
+    <button class="gnav" id="gprev" style="left:14px">‹</button>
+    <button class="gnav" id="gnext" style="right:14px">›</button>
+    <div style="position:absolute;left:18px;bottom:16px;color:#fff;font-weight:800;font-size:20px;
+      text-shadow:0 2px 10px rgba(0,0,0,.45)" id="gname"></div>
+  </div>
+  <div id="gbar" style="display:none;margin-top:14px;gap:10px">
+    <button class="btn primary" id="gwall">Set as wallpaper</button>
+    <button class="btn" id="gback">← All pictures</button>
+    <span id="gmsg" style="font-size:13px;color:var(--muted);align-self:center"></span></div>`,
+ editor:()=>`<h2 class="app">Editor</h2><p class="sub">Tabs · syntax highlighting · Vim mode</p>
+  <div class="tabs">
+    <div class="tab active" data-tab="0">notes.md <span class="dirty" id="dirty0">●</span></div>
+    <div class="tab" data-tab="1">app.js</div>
+  </div>
+  <div class="code" id="code"></div>
+  <div class="vimbar"><span><span class="mode" id="vimmode">NORMAL</span> <span id="vimcmd"></span></span>
+  <span id="vimmsg">notes.md · utf-8</span></div>`,
+ health:()=>`<div class="health" id="healthroot">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div><h2 class="app">Health</h2><p class="sub" style="margin:0">Demo data · last 14 days</p></div>
+    <button class="themebtn" id="healththeme">🌙 Night theme</button></div>
+  <div class="grid2" style="margin:14px 0">
+    <div class="card"><div class="cap">Sleep score</div><div class="big">88</div>
+      <div style="font-size:12.5px;opacity:.75">Efficiency 30% · Restorative 30% · Duration 25% · Regularity 15%</div></div>
+    <div class="card"><div class="cap">Steps today</div><div class="big">8,412</div>
+      <div style="font-size:12.5px;opacity:.75">Goal 10,000 · 6.1 km</div></div>
+  </div>
+  <div class="card"><div class="cap" style="margin-bottom:8px">Steps — hover or click a day</div>
+    <div id="chartwrap"><svg id="chart" width="100%" height="150" viewBox="0 0 560 150" preserveAspectRatio="none"></svg>
+    <div id="tooltip"></div></div>
+    <div id="chartdetail" style="font-size:13px;margin-top:8px">Pick a day to see details.</div></div></div>`,
+ daily:()=>`<h2 class="app">Daily Facts</h2><p class="sub">One small wonder a day · demo issues</p>
+  ${FACTS.map((f,i)=>`<div class="note"><b>No. ${12+i} — ${f[0]}</b><span>${f[1]}</span></div>`).join('')}`,
+ notes:()=>`<h2 class="app">Notes</h2><p class="sub">Autosaved · demo notes</p>
+  <div class="note"><b>Weekend ideas</b><span>Try the new bakery, finish the photo album, call Sam.</span></div>
+  <div class="note"><b>Reading list</b><span>Chapter 4 of the design book; that long essay on maps.</span></div>
+  <div class="note"><b>Groceries</b><span>Oats, blueberries, coffee beans, oat milk.</span></div>`,
+ term:()=>`<div class="term" id="termout"></div>`,
+ monitor:()=>`<h2 class="app">System Monitor</h2>
+  <p class="sub">● Live sampling · demo values · unavailable figures say so, never invented</p>
+  <div class="gauges">
+    ${[['CPU','cpu','4 cores · load 0.42','#4a7fc9'],['Memory free','mem','3.1 / 8.0 GB','#4fae74'],
+       ['Disk','disk','18.4 / 24.1 GB','#e89b3c']].map(g=>`
+    <div class="card gauge">
+      <svg width="110" height="110" viewBox="0 0 110 110">
+        <circle cx="55" cy="55" r="46" fill="none" stroke="rgba(90,120,170,.18)" stroke-width="10"/>
+        <circle id="ring-${g[1]}" cx="55" cy="55" r="46" fill="none" stroke="${g[3]}" stroke-width="10"
+          stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289" transform="rotate(-90 55 55)"
+          style="transition:stroke-dashoffset .7s"/>
+      </svg>
+      <div class="gval" id="val-${g[1]}">—</div>
+      <div class="gcap">${g[0]}</div><div class="gsub">${g[2]}</div>
+    </div>`).join('')}
+  </div>
+  <div class="card" style="margin-bottom:12px">
+    <div class="cap">CPU trend · sampling…</div>
+    <svg id="trend" width="100%" height="110" viewBox="0 0 620 110" preserveAspectRatio="none" style="margin-top:8px">
+      <polyline id="trendline" fill="none" stroke="#4a7fc9" stroke-width="2.5" points=""/>
+      <polygon id="trendfill" fill="rgba(74,127,201,.16)" points=""/>
+    </svg>
+    <div style="font-size:12px;color:var(--muted)" id="trendmeta">peak — · average —</div>
+  </div>
+  <div class="card"><div class="cap">Disk breakdown</div>
+    <div class="bar" style="margin-top:10px;height:14px">
+      <i style="width:62%;background:#4a7fc9"></i><i style="width:14%;background:#e89b3c"></i>
+      <i style="width:24%;background:rgba(90,120,170,.25)"></i></div>
+    <div class="legend">
+      <span><i style="background:#4a7fc9"></i>Workspace files 15.0 GB</span>
+      <span><i style="background:#e89b3c"></i>Other used 3.4 GB</span>
+      <span><i style="background:#b9c8de"></i>Available 5.7 GB</span>
+    </div></div>`,
+ notif:()=>`<h2 class="app">Notifications</h2><p class="sub">Demo reminders</p>
+  ${[['⏰','Water the plants','Today · 18:00'],['📦','Package arriving','Tomorrow · before noon'],
+     ['🎂','Alex’s birthday','Saturday · send a card'],['💾','Weekly backup done','Yesterday · 2.3 GB']]
+     .map(n=>`<div class="notif"><span class="ic">${n[0]}</span><div><b>${n[1]}</b><span>${n[2]}</span></div></div>`).join('')}`,
+ settings:()=>`<h2 class="app">Settings</h2><p class="sub">Menu bar · widgets · appearance</p>
+  <div class="card" style="margin-bottom:12px">
+    ${[['Market capsule','Stocks and crypto in the menu bar','ticker',1],
+       ['Status slot','Custom text with countdown, e.g. quota reset','statusslot',1],
+       ['Menu-bar clock','Date and time at the right','clock',1],
+       ['Animations','Window and Dock motion','anim',1]]
+      .map(s=>`<div class="setrow"><div><b>${s[0]}</b><span>${s[1]}</span></div>
+        <button class="switch ${s[3]?'on':''}" data-target="${s[2]}" aria-label="${s[0]}"><span class="knob"></span></button></div>`).join('')}
+  </div>
+  <div class="card"><div class="cap" style="margin-bottom:6px">Audit log</div>
+    <div class="audit">
+      <div>09:41:02 <b>upload</b> sample-movie.mp4 · 86.3 MB · ok</div>
+      <div>09:38:47 <b>rename</b> reading-list.md · ok</div>
+      <div>09:31:15 <b>delete</b> old-draft.txt → trash · ok</div>
+      <div>09:12:03 <b>rejected</b> oversized upload · over real limit</div>
+    </div></div>`,
+};
+/* ---------- app behaviour ---------- */
+const CODE=[
+`<span class="ln">1</span><span class="cm"># Weekend plan</span>
+<span class="ln">2</span>
+<span class="ln">3</span>- Try the new bakery on <span class="st">Maple Street</span>
+<span class="ln">4</span>- Finish the photo album
+<span class="ln">5</span>- Call Sam about Sunday
+<span class="ln">6</span>
+<span class="ln">7</span><span class="cm">## Notes</span>
+<span class="ln">8</span>Keep it slow. No alarms.`,
+`<span class="ln">1</span><span class="kw">const</span> dock = <span class="fn">createDock</span>(apps);
+<span class="ln">2</span>
+<span class="ln">3</span><span class="kw">function</span> <span class="fn">magnify</span>(distance) {
+<span class="ln">4</span>  <span class="kw">const</span> t = Math.<span class="fn">cos</span>(distance / <span class="num">105</span> * Math.PI / <span class="num">2</span>);
+<span class="ln">5</span>  <span class="kw">return</span> <span class="num">54</span> + (<span class="num">88</span> - <span class="num">54</span>) * t;
+<span class="ln">6</span>}
+<span class="ln">7</span>
+<span class="ln">8</span>dock.<span class="fn">onHover</span>(magnify); <span class="cm">// neighbours make room</span>`];
+const APP_INIT={
+ gallery(w){
+   let cur=0;const grid=w.querySelector('#ggrid'),large=w.querySelector('#glarge'),
+     bar=w.querySelector('#gbar'),name=w.querySelector('#gname'),msg=w.querySelector('#gmsg');
+   const show=i=>{cur=(i+ART.length)%ART.length;
+     grid.style.display='none';large.style.display='block';bar.style.display='flex';
+     large.style.background=ART[cur][1];name.textContent=ART[cur][0];msg.textContent='';};
+   w.querySelectorAll('.gtile').forEach(t=>t.onclick=()=>show(+t.dataset.i));
+   w.querySelector('#gnext').onclick=()=>show(cur+1);
+   w.querySelector('#gprev').onclick=()=>show(cur-1);
+   w.querySelector('#gback').onclick=()=>{large.style.display='none';bar.style.display='none';grid.style.display='grid';};
+   w.querySelector('#gwall').onclick=()=>{$('#desktop').style.background=ART[cur][1];
+     msg.textContent='Wallpaper set ✓ — the desktop just changed.';};
+   w._galleryShow=show;
+ },
+ editor(w){
+   const code=w.querySelector('#code'),cmd=w.querySelector('#vimcmd'),
+     msg=w.querySelector('#vimmsg'),mode=w.querySelector('#vimmode');
+   let tab=0;code.innerHTML=CODE[0];
+   w.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+     w.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+     t.classList.add('active');tab=+t.dataset.tab;code.innerHTML=CODE[tab];
+     msg.textContent=(tab?'app.js':'notes.md')+' · utf-8';});
+   w._vim=async seq=>{
+     mode.textContent='COMMAND';cmd.textContent='';
+     for(const ch of seq){cmd.textContent+=ch;await new Promise(r=>setTimeout(r,340));}
+     await new Promise(r=>setTimeout(r,500));
+     cmd.textContent='';mode.textContent='NORMAL';
+     const d=w.querySelector('#dirty0');if(d)d.textContent='';
+     msg.textContent='"notes.md" written ✓ · conflict-safe save';};
+ },
+ health(w){
+   const btn=w.querySelector('#healththeme'),root=w.querySelector('#healthroot');
+   btn.onclick=()=>{const night=root.classList.toggle('night');
+     btn.textContent=night?'☀️ Day theme':'🌙 Night theme';};
+   const data=[6210,8430,5120,9870,7340,11020,6890,8412,9230,4560,10240,7810,6540,8412];
+   const svg=w.querySelector('#chart'),tip=w.querySelector('#tooltip'),det=w.querySelector('#chartdetail');
+   const max=12000,bw=560/data.length;let hover=null,pinned=null;
+   data.forEach((v,i)=>{
+     const h=v/max*130,rect=document.createElementNS('http://www.w3.org/2000/svg','rect');
+     rect.setAttribute('x',i*bw+5);rect.setAttribute('y',145-h);
+     rect.setAttribute('width',bw-10);rect.setAttribute('height',h);
+     rect.setAttribute('rx',5);rect.setAttribute('fill','#6ea3dd');rect.style.cursor='pointer';
+     const show=()=>{const sel=hover??pinned;
+       [...svg.children].forEach((r,j)=>r.setAttribute('fill',j===sel?'#e05a7d':'#6ea3dd'));
+       if(sel==null)return;
+       tip.textContent=`Day ${sel+1} · ${data[sel].toLocaleString()} steps`;
+       tip.style.opacity=1;tip.style.left=(sel*bw)+'px';tip.style.top='-6px';
+       det.textContent=`Day ${sel+1}: ${data[sel].toLocaleString()} steps — ${data[sel]>=8000?'goal reached ✓':'below the 8,000 goal'}.`;};
+     rect.addEventListener('pointerenter',()=>{hover=i;show();});
+     rect.addEventListener('pointermove',()=>{hover=i;show();});
+     rect.addEventListener('click',()=>{pinned=i;show();});
+     svg.appendChild(rect);});
+   svg.addEventListener('pointerleave',()=>{hover=null;tip.style.opacity=0;});
+ },
+ term(w){
+   const out=w.querySelector('#termout');
+   const prompt='<span class="p">demo@desktop</span>:<span class="a">~</span>$ ';
+   out.innerHTML=prompt+'<span id="termcursor">▊</span>';
+   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+   w._run=async(cmd,result)=>{
+     const cur=out.querySelector('#termcursor');cur.remove();
+     for(const ch of cmd){out.innerHTML+=ch;await sleep(70);}
+     await sleep(350);out.innerHTML+='\n'+result+'\n'+prompt+'<span id="termcursor">▊</span>';
+     out.scrollTop=out.scrollHeight;await sleep(400);};
+ },
+ monitor(w){
+   const C=289,pts=[];let cpu=24;
+   const setRing=(id,v)=>{w.querySelector('#ring-'+id).style.strokeDashoffset=C*(1-v/100);
+     w.querySelector('#val-'+id).textContent=Math.round(v)+'%';};
+   const sample=()=>{
+     if(!document.body.contains(w)||w.classList.contains('minimized'))return;
+     cpu=Math.max(4,Math.min(88,cpu+(Math.random()-0.46)*26));
+     setRing('cpu',cpu);setRing('mem',39+Math.random()*4);setRing('disk',76);
+     pts.push(cpu);if(pts.length>42)pts.shift();
+     const step=620/41,line=pts.map((p,i)=>`${(i*step).toFixed(1)},${(104-p).toFixed(1)}`).join(' ');
+     w.querySelector('#trendline').setAttribute('points',line);
+     w.querySelector('#trendfill').setAttribute('points',
+       `0,110 ${line} ${((pts.length-1)*step).toFixed(1)},110`);
+     w.querySelector('#trendmeta').textContent=
+       `peak ${Math.round(Math.max(...pts))}% · average ${Math.round(pts.reduce((a,b)=>a+b)/pts.length)}% · ${pts.length} samples`;};
+   sample();const iv=setInterval(sample,650);
+   new MutationObserver(()=>{if(!document.body.contains(w))clearInterval(iv);})
+     .observe(document.body,{childList:true,subtree:true});
+ },
+ settings(w){
+   w.querySelectorAll('.switch').forEach(sw=>sw.onclick=()=>{
+     const on=sw.classList.toggle('on'),t=sw.dataset.target;
+     if(t==='ticker')$('#ticker').style.display=on?'flex':'none';
+     if(t==='statusslot')$('#statusslot').style.display=on?'flex':'none';
+     if(t==='clock')$('#clock').style.display=on?'inline':'none';});
+ },
+};
+$('#bell').onclick=()=>openApp('notif');
+/* ---------- dock with real-layout magnification ---------- */
+const dock=$('#dock');const BASE=54,MAX=88,R=105;let dockItems=[];
+APPS.forEach(app=>{
+  const el=document.createElement('div');el.className='dockitem';el.dataset.app=app.id;
+  el.innerHTML=`<span class="label">${app.name}</span><div class="icon" style="background:${app.bg}">${app.glyph}</div><span class="run"></span>`;
+  el.onclick=()=>{el.classList.remove('bouncing');void el.offsetWidth;el.classList.add('bouncing');openApp(app.id);};
+  dock.appendChild(el);dockItems.push(el);});
+let mouseX=null,curSizes=APPS.map(()=>BASE);
+function dockFrame(){
+  dockItems.forEach((el,i)=>{
+    let target=BASE;
+    if(mouseX!=null){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,d=Math.abs(mouseX-cx);
+      if(d<R){const t=Math.cos(d/R*Math.PI/2);target=BASE+(MAX-BASE)*t;}}
+    curSizes[i]+=(target-curSizes[i])*.28;
+    const s=curSizes[i],ic=el.querySelector('.icon');
+    ic.style.width=s+'px';ic.style.height=s+'px';ic.style.fontSize=(s*.46)+'px';});
+  requestAnimationFrame(dockFrame);}
+dockFrame();
+addEventListener('mousemove',e=>{const r=dock.getBoundingClientRect();
+  mouseX=(e.clientY>r.top-70&&e.clientY<r.bottom+30)?e.clientX:null;});
+/* ---------- autoplay demo ---------- */
+if(new URLSearchParams(location.search).has('autoplay')){
+  const cur=$('#cursor'),sub=$('#subtitle');cur.style.opacity=1;
+  if(new URLSearchParams(location.search).has('nosub'))sub.style.display='none';
+  window.__demoSubs=[];
+  let cx=innerWidth/2,cy=innerHeight/2;
+  const place=()=>{cur.style.left=cx+'px';cur.style.top=cy+'px';};
+  place();
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  function moveTo(x,y,ms=1000){return new Promise(res=>{
+    const sx=cx,sy=cy,t0=performance.now();
+    (function step(t){const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      cx=sx+(x-sx)*e;cy=sy+(y-sy)*e;place();
+      mouseX=cy>innerHeight-170?cx:null;
+      dispatchEvent(new MouseEvent('mousemove',{clientX:cx,clientY:cy}));
+      k<1?requestAnimationFrame(step):res();})(t0);});}
+  const say=t=>{window.__demoSubs.push({t:performance.now(),text:t});sub.textContent=t;sub.style.opacity=1;};
+  const center=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2];};
+  const clickEl=async(el,wait=700)=>{const[x,y]=center(el);await moveTo(x,y,850);await sleep(300);el.click();await sleep(wait);};
+  const dockBtn=id=>document.querySelector(`.dockitem[data-app="${id}"]`);
+  const closeWin=id=>{const w=openWins[id];if(w)w.querySelector('.dot.r').click();};
+  (async()=>{
+    await sleep(600);
+    say('Muse Desktop Kit v1.1 — build your own web desktop');await sleep(2400);
+    say('Menu bar: stocks and crypto, plus a custom status countdown');
+    await moveTo(innerWidth-470,17,1300);await sleep(900);
+    await moveTo(innerWidth-250,17,900);await sleep(1600);
+    say('Widgets line up in a tidy right-hand column');
+    await moveTo(innerWidth-156,120,1000);await sleep(700);
+    await moveTo(innerWidth-156,285,800);await sleep(700);
+    await moveTo(innerWidth-156,445,800);await sleep(1300);
+    say('The Dock magnifies with real layout — neighbours make room');
+    for(const el of dockItems){const[x,y]=center(el);await moveTo(x,y-6,430);}
+    await sleep(500);
+    say('Health: day and night themes, one tap apart');
+    await clickEl(dockBtn('health'),900);
+    await clickEl(document.querySelector('#healththeme'),1300);
+    say('Hover the chart — details follow, clicks never lock it');
+    const bars=[...document.querySelectorAll('#chart rect')];
+    for(const b of bars){const[x,y]=center(b);await moveTo(x,y,260);
+      b.dispatchEvent(new PointerEvent('pointerenter'));b.dispatchEvent(new PointerEvent('pointermove'));}
+    await sleep(600);
+    await clickEl(document.querySelector('#healththeme'),800);
+    say('Drag windows by their title bar; minimise tucks them into the Dock');
+    const hw=openWins['health'],tb=hw.querySelector('.titlebar');
+    let[tx,ty]=center(tb);await moveTo(tx,ty,750);
+    const sx=hw.offsetLeft,sy=hw.offsetTop;
+    for(let i=1;i<=18;i++){hw.style.left=(sx-140*i/18)+'px';hw.style.top=(sy-36*i/18)+'px';
+      cx=tx-140*i/18;cy=ty-36*i/18;place();await sleep(42);}
+    await sleep(600);
+    await clickEl(hw.querySelector('.dot.y'),1000);
+    await clickEl(dockBtn('health'),900);
+    closeWin('health');await sleep(500);
+    say('File cabinet with an honest quota: limit = used + available');
+    await clickEl(dockBtn('files'),2400);
+    closeWin('files');await sleep(400);
+    say('Live system monitor — gauges, CPU trend, disk breakdown');
+    await clickEl(dockBtn('monitor'),3600);
+    await moveTo(430,470,900);await sleep(2200);
+    closeWin('monitor');await sleep(400);
+    say('Gallery: browse pictures, set one as your wallpaper');
+    await clickEl(dockBtn('gallery'),1100);
+    const tiles=[...document.querySelectorAll('.gtile')];
+    await clickEl(tiles[3],1400);
+    await clickEl(document.querySelector('#gnext'),1300);
+    await clickEl(document.querySelector('#gwall'),1900);
+    closeWin('gallery');await sleep(400);
+    say('Editor with tabs, highlighting — and Vim mode');
+    const ew=await clickEl(dockBtn('editor'),1100).then(()=>openWins['editor']);
+    await clickEl(ew.querySelectorAll('.tab')[1],1300);
+    await clickEl(ew.querySelectorAll('.tab')[0],900);
+    say('Type :wq to save, just like Vim');
+    await moveTo(420,560,800);
+    await ew._vim(':wq');await sleep(1500);
+    closeWin('editor');await sleep(400);
+    say('A Linux-style terminal: ls -l, df -h, status');
+    const tw=await clickEl(dockBtn('term'),900).then(()=>openWins['term']);
+    await tw._run('ls -l','-rw-r--r--  2.1M  project-brief.pdf\n-rw-r--r-- 41.0M  demo-track.flac\ndrwxr-xr-x    —   wallpapers/');
+    await tw._run('df -h','Filesystem      Size  Used  Avail  Use%\nworkspace       24G   18G   5.7G   76%');
+    await tw._run('status','cpu 24% · mem 3.1/8.0 GB · disk 76% · up 6d 4h');
+    await sleep(900);
+    closeWin('term');await sleep(400);
+    say('Settings: customise the menu bar, check the audit log');
+    const sw=await clickEl(dockBtn('settings'),1200).then(()=>openWins['settings']);
+    const switches=[...sw.querySelectorAll('.switch')];
+    await clickEl(switches[1],1100);
+    await clickEl(switches[1],1100);
+    await moveTo(430,520,900);await sleep(1800);
+    closeWin('settings');await sleep(400);
+    say('Daily facts on a bookmark card — flip through past issues');
+    await clickEl($('#factnext'),1100);await clickEl($('#factnext'),1100);
+    say('Your theme, your data, your desktop. Start from the spec on GitHub.');
+    await moveTo(innerWidth/2-120,innerHeight*0.42,1400);await sleep(2600);
+    window.__demoSubs.push({t:performance.now(),text:null});
+    sub.style.opacity=0;cur.style.opacity=0;
+    document.title='DEMO_DONE';
+  })();
+}
+</script>
+</body>
+</html>

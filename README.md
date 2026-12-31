@@ -41,6 +41,15 @@ Don't want to customize yet? Use the built-in neutral theme (Mist Blue, `themes/
 | Markets | Menu-bar market capsule, stocks + crypto watchlist and sparklines | `apps/markets.md` |
 | Daily facts | One fact a day, browse past issues | `apps/daily-facts.md` |
 
+## Demo
+
+![Demo v1.1 poster](demo/poster-v1.1.png)
+
+- **Watch**: [`demo/demo-v1.1.mp4`](demo/demo-v1.1.mp4) — an 88-second guided tour with English captions (neutral Mist Blue theme, all data fictional). A caption-free cut for voiceover is [`demo/demo-v1.1-nosub.mp4`](demo/demo-v1.1-nosub.mp4), with timings in [`demo/subtitles.srt`](demo/subtitles.srt) / [`demo/subtitles.md`](demo/subtitles.md).
+- **Try it live**: open [`demo/index.html`](demo/index.html) in any browser — a single self-contained file, no dependencies, works offline. Add `?autoplay=1` to run the guided tour automatically (`&nosub=1` hides the caption bar).
+
+The demo is a front-end mock with fictional data; a real build wires the same interface to your Muse's storage and live system sampling, per `BUILD.md`.
+
 ## Privacy boundary
 
 - The spec and example data are entirely fictional. They contain no real user's theme, health data, reminders, watchlist, or files.
